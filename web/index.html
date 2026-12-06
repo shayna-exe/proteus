@@ -3,72 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProteinDSL</title>
+<meta name="color-scheme" content="light dark">
+<title>Proteus</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 
-<header>
-  <h1>ProteinDSL</h1>
-  <span class="sub">a query language for protein records &mdash; local CSV or live UniProt</span>
+<header class="top">
+  <div class="brand">
+    <h1>Proteus</h1>
+    <p class="sub">Query protein records with ProteinDSL, from a local CSV or live UniProt.</p>
+  </div>
+  <button type="button" class="ghost" id="theme">Switch theme</button>
 </header>
 
 <main>
-  <div>
-    <section class="panel">
-      <h2>Program</h2>
+  <div class="col">
+    <section class="panel" aria-labelledby="h-program">
+      <h2 id="h-program">Program</h2>
       <div class="body">
-        <textarea id="src" spellcheck="false"></textarea>
-        <div class="row">
-          <button class="run" id="run">Run</button>
-          <span class="hint">Ctrl+Enter</span>
+        <div class="editor">
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <div class="code">
+            <pre class="hl" id="hl" aria-hidden="true"></pre>
+            <textarea id="src" spellcheck="false" wrap="off" autocomplete="off"
+                      autocapitalize="off" aria-label="ProteinDSL program"></textarea>
+          </div>
         </div>
-        <div class="examples" id="examples"></div>
+        <div class="row">
+          <button type="button" class="run" id="run">Run</button>
+          <button type="button" class="ghost" id="share">Copy share link</button>
+          <span class="hint">Ctrl+Enter runs the program</span>
+        </div>
+        <div class="examples" id="examples" role="group" aria-label="Example programs"></div>
       </div>
     </section>
 
-    <section class="panel mt">
-      <h2>Language reference</h2>
-      <div class="body">
-        <dl class="ref">
-          <dt>LOAD "dataset/proteins.csv"</dt>
-          <dd>Read a CSV. In the browser, only the bundled <code>dataset/</code> files exist.</dd>
-          <dt>LOAD UNIPROT "&lt;query&gt;" [TOP n]</dt>
-          <dd>Live UniProt REST search, e.g. <code>insulin AND organism_id:9606</code>. Up to 500; responses are cached.</dd>
-          <dt>FIND proteins</dt>
-          <dd>Query the loaded records. Every clause below is optional.</dd>
-          <dt>SEARCH "text"</dt>
-          <dd>Case-insensitive substring scan over every attribute, sequences included.</dd>
-          <dt>WHERE a = "x" AND len &gt; 300 OR ...</dt>
-          <dd>AND binds tighter than OR. Operators: <code>= != &gt; &lt; &gt;= &lt;=</code>; ordering ones only on <code>length</code>.</dd>
-          <dt>SORT BY &lt;field&gt; [ASC|DESC]</dt>
-          <dd>Ordering. Numeric for <code>length</code>, case-insensitive text otherwise.</dd>
-          <dt>TOP n</dt>
-          <dd>Keep only the first n results.</dd>
-          <dt>DISPLAY &lt;fields&gt; | COUNT</dt>
-          <dd>Choose columns, or report the number of matches. Default is all columns.</dd>
-        </dl>
-        <p class="hint note">
-          Attributes: proteinid, name, organism, length, function, sequence.
-          Note <code>=</code> on text is an exact (case-insensitive) match &mdash;
-          use SEARCH for partial text.
-        </p>
-      </div>
-    </section>
+    <details class="reference" open>
+      <summary>Language reference</summary>
+      <p class="hint">Click a statement to insert it at the cursor.</p>
+      <dl class="ref">
+        <dt><button type="button" class="snip" data-snippet='LOAD "dataset/proteins.csv"'>LOAD "dataset/proteins.csv"</button></dt>
+        <dd>Read a CSV. In the browser, only the bundled <code>dataset/</code> files exist.</dd>
+        <dt><button type="button" class="snip" data-snippet='LOAD UNIPROT "insulin AND organism_id:9606" TOP 50'>LOAD UNIPROT "&lt;query&gt;" [TOP n]</button></dt>
+        <dd>Live UniProt REST search, e.g. <code>insulin AND organism_id:9606</code>. Up to 500; responses are cached.</dd>
+        <dt><button type="button" class="snip" data-snippet="FIND proteins">FIND proteins</button></dt>
+        <dd>Query the loaded records. Every clause below is optional.</dd>
+        <dt><button type="button" class="snip" data-snippet='SEARCH "kinase"'>SEARCH "text"</button></dt>
+        <dd>Case-insensitive substring scan over every attribute, sequences included.</dd>
+        <dt><button type="button" class="snip" data-snippet='WHERE length &gt; 300'>WHERE a = "x" AND len &gt; 300 OR ...</button></dt>
+        <dd>AND binds tighter than OR. Operators: <code>= != &gt; &lt; &gt;= &lt;=</code>; ordering ones only on <code>length</code>.</dd>
+        <dt><button type="button" class="snip" data-snippet="SORT BY length DESC">SORT BY &lt;field&gt; [ASC|DESC]</button></dt>
+        <dd>Ordering. Numeric for <code>length</code>, case-insensitive text otherwise.</dd>
+        <dt><button type="button" class="snip" data-snippet="TOP 10">TOP n</button></dt>
+        <dd>Keep only the first n results.</dd>
+        <dt><button type="button" class="snip" data-snippet="DISPLAY proteinid name organism length">DISPLAY &lt;fields&gt; | COUNT</button></dt>
+        <dd>Choose columns, or report the number of matches. Default is all columns.</dd>
+      </dl>
+      <p class="hint note">
+        Attributes: proteinid, name, organism, length, function, sequence.
+        Note <code>=</code> on text is an exact (case-insensitive) match &mdash;
+        use SEARCH for partial text.
+      </p>
+    </details>
   </div>
 
-  <div>
-    <section class="panel">
-      <h2>Output</h2>
-      <div class="body">
-        <p class="status" id="status">Ready.</p>
-        <div id="out"></div>
-      </div>
-    </section>
+  <div class="col">
+    <section class="panel" aria-labelledby="h-result">
+      <h2 id="h-result">Result</h2>
 
-    <section class="panel mt">
-      <h2>Abstract syntax tree</h2>
-      <div class="body"><pre class="ast" id="ast">&mdash;</pre></div>
+      <ol class="stages" id="stages" aria-label="Compiler stages">
+        <li data-state="idle" title="Lexing and parsing"><span class="label">Parse</span><span class="sr"></span></li>
+        <li data-state="idle" title="Semantic checks"><span class="label">Check</span><span class="sr"></span></li>
+        <li data-state="idle" title="Execution against the loaded data"><span class="label">Run</span><span class="sr"></span></li>
+      </ol>
+
+      <div class="tabs" role="tablist" aria-label="Result views">
+        <button type="button" class="tab" role="tab" id="tab-out" aria-controls="pane-out" aria-selected="true">Output</button>
+        <button type="button" class="tab" role="tab" id="tab-ast" aria-controls="pane-ast" aria-selected="false" tabindex="-1">Syntax tree</button>
+      </div>
+
+      <div class="body">
+        <div id="pane-out" role="tabpanel" aria-labelledby="tab-out">
+          <p class="status" id="status" role="status">Ready.</p>
+          <div id="out"><p class="empty">Run the program to see results here.</p></div>
+        </div>
+        <div id="pane-ast" role="tabpanel" aria-labelledby="tab-ast" hidden>
+          <pre class="ast" id="ast">Run the program to see its syntax tree.</pre>
+        </div>
+      </div>
     </section>
   </div>
 </main>
