@@ -7,7 +7,7 @@ language it implements is called ProteinDSL.*
 — a Compiler Design project applying lexical analysis, syntax analysis,
 semantic analysis and query execution to a bioinformatics problem.
 
-**[▶ Try it live](https://shayna-exe.github.io/protein_dsl/)** — the
+**[▶ Try it live](https://shayna-exe.github.io/proteus/)** — the
 compiler is built to WebAssembly, so the whole pipeline runs in your browser.
 There is no backend.
 
@@ -59,7 +59,7 @@ the AST, the semantic verdict and then the results, in that order.
 ## 2. Quick start
 
 **In a browser — nothing to install.** Open the
-[live site](https://shayna-exe.github.io/protein_dsl/),
+[live site](https://shayna-exe.github.io/proteus/),
 click an example, press **Run** (or `Ctrl`+`Enter`).
 
 **Natively:**
